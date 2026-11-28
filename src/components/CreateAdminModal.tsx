@@ -1,14 +1,13 @@
 'use client'
 import React, { useState } from 'react';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createAdmin, clearError } from '@/store/slices/authSlice';
+import { auth } from '@/lib/firebase';
 
 interface CreateAdminModalProps {
-  isOpen: boolean;
   onClose: () => void;
+  onCreated: (email: string) => void;
 }
 
-const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) => {
+const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ onClose, onCreated }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -16,47 +15,50 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const dispatch = useAppDispatch();
-  const { isLoading, error } = useAppSelector((state) => state.auth);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading || password !== confirmPassword) return;
 
-    if (password !== confirmPassword) {
-      return;
-    }
-
+    setIsLoading(true);
+    setError(null);
     try {
-      await dispatch(createAdmin({ email, password, displayName })).unwrap();
-      // Başarılı olursa formu temizle ve modalı kapat
-      setEmail('');
-      setPassword('');
-      setConfirmPassword('');
-      setDisplayName('');
-      onClose();
-    } catch (err) {
-      console.error('Admin creation error:', err);
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) {
+        setError('Tekrar giriş yapın.');
+        return;
+      }
+
+      const response = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, displayName }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || typeof result?.email !== 'string') {
+        setError(typeof result?.error === 'string' ? result.error : 'Yönetici hesabı oluşturulamadı.');
+        return;
+      }
+
+      onCreated(result.email);
+    } catch {
+      setError('İstek tamamlanamadı. Tekrar deneyin.');
+    } finally {
+      setIsLoading(false);
     }
   };
-
-  const handleClose = () => {
-    dispatch(clearError());
-    setEmail('');
-    setPassword('');
-    setConfirmPassword('');
-    setDisplayName('');
-    onClose();
-  };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(21,20,18,0.82)] p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-[24px] border border-[rgba(212,175,55,0.22)] bg-[rgba(21,20,18,0.94)] shadow-[0_30px_80px_rgba(0,0,0,0.34)]">
+      <div role="dialog" aria-modal="true" aria-labelledby="create-admin-title" className="w-full max-w-md rounded-[24px] border border-[rgba(212,175,55,0.22)] bg-[rgba(21,20,18,0.94)] shadow-[0_30px_80px_rgba(0,0,0,0.34)]">
         <div className="flex items-center justify-between border-b border-[rgba(212,175,55,0.18)] p-6">
-          <h3 className="text-lg font-semibold text-[var(--lale-ivory)]">Yeni Admin Oluştur</h3>
+          <h3 id="create-admin-title" className="text-lg font-semibold text-[var(--lale-ivory)]">Yeni Admin Oluştur</h3>
           <button
-            onClick={handleClose}
+            onClick={onClose}
+            aria-label="Kapat"
+            disabled={isLoading}
             className="text-[rgba(251,250,246,0.56)] hover:text-[var(--lale-gold)]"
           >
             <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -73,6 +75,7 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
             <input
               type="text"
               id="displayName"
+              maxLength={100}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -88,6 +91,8 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
             <input
               type="email"
               id="email"
+              autoComplete="off"
+              maxLength={254}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
@@ -107,9 +112,11 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                placeholder="••••••••"
+                placeholder="En az 12 karakter"
                 required
-                minLength={6}
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
               />
               <button
                 type="button"
@@ -143,7 +150,9 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
                 className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
                 placeholder="••••••••"
                 required
-                minLength={6}
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
               />
               <button
                 type="button"
@@ -171,7 +180,7 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">
+            <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">
               {error}
             </div>
           )}
@@ -179,7 +188,8 @@ const CreateAdminModal: React.FC<CreateAdminModalProps> = ({ isOpen, onClose }) 
           <div className="flex justify-end space-x-3 pt-4">
             <button
               type="button"
-              onClick={handleClose}
+              onClick={onClose}
+              disabled={isLoading}
               className="px-4 py-2 text-[rgba(251,250,246,0.72)] bg-[rgba(251,250,246,0.08)] hover:bg-[rgba(251,250,246,0.12)] rounded-lg transition-colors"
             >
               İptal

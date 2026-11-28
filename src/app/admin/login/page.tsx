@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { FiLock, FiMail, FiEye, FiEyeOff, FiArrowRight, FiShield } from 'react-icons/fi';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { loginUser, loginWithStaticAdmin, clearError, checkDatabaseAdmins, STATIC_ADMIN_EMAIL } from '@/store/slices/authSlice';
+import { loginUser } from '@/store/slices/authSlice';
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('');
@@ -16,11 +16,6 @@ const AdminLogin = () => {
   const dispatch = useAppDispatch();
   const { user, isLoading, error, isAuthenticated } = useAppSelector((state) => state.auth);
   const router = useRouter();
-
-  useEffect(() => {
-    dispatch(checkDatabaseAdmins());
-    dispatch(clearError());
-  }, [dispatch]);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -35,17 +30,7 @@ const AdminLogin = () => {
       return;
     }
 
-    try {
-      if (email.trim().toLowerCase() === STATIC_ADMIN_EMAIL) {
-        await dispatch(loginWithStaticAdmin({ email, password })).unwrap();
-      } else {
-        await dispatch(loginUser({ email, password })).unwrap();
-      }
-      
-      router.push('/admin');
-    } catch (err) {
-      console.error('Login error:', err);
-    }
+    await dispatch(loginUser({ email, password }));
   };
 
   return (

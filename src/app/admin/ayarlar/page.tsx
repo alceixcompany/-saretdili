@@ -8,7 +8,7 @@ const AdminSettings = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
-  const { changePassword, user, error, successMessage } = useAuth();
+  const { changePassword, error, successMessage } = useAuth();
 
   const handlePasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,7 +20,7 @@ const AdminSettings = () => {
       return;
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < 12) {
       setIsLoading(false);
       return;
     }
@@ -52,21 +52,6 @@ const AdminSettings = () => {
         <h1 className="text-2xl font-bold text-[var(--lale-ivory)] mb-2">Şifre Değiştir</h1>
         <p className="text-[rgba(251,250,246,0.68)]">Hesap güvenliğiniz için şifrenizi güncelleyin</p>
       </div>
-
-      {/* Statik Admin Uyarısı */}
-      {user?.isStaticAdmin && (
-        <div className="mb-6 rounded-2xl border border-[rgba(212,175,55,0.22)] bg-[rgba(212,175,55,0.10)] p-4">
-          <div className="flex items-center">
-            <svg className="h-5 w-5 text-[var(--lale-gold)] mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.464 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
-            </svg>
-            <div className="text-sm text-[rgba(251,250,246,0.74)]">
-              <p className="font-medium">Statik Admin Hesabı</p>
-              <p>Statik admin hesabı için şifre değiştirme desteklenmemektedir. Güvenlik için lütfen yeni bir veritabanı admin hesabı oluşturun.</p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Messages Display */}
       {(error || successMessage) && (
@@ -101,20 +86,14 @@ const AdminSettings = () => {
       <div className="max-w-md">
         <div className="lale-card-dark rounded-[24px] p-6">
           <form onSubmit={handlePasswordChange} className="space-y-6">
-            {user?.isStaticAdmin && (
-              <div className="p-4 bg-[rgba(251,250,246,0.06)] border border-[rgba(212,175,55,0.18)] rounded-lg text-center">
-                <p className="text-[rgba(251,250,246,0.68)] text-sm">
-                  Statik admin hesabı için şifre değiştirme özelliği devre dışıdır.
-                </p>
-              </div>
-            )}
-            {!user?.isStaticAdmin && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="current-password" className="block text-sm font-medium text-[rgba(251,250,246,0.72)] mb-2">
                   Mevcut Şifre
                 </label>
                 <input
                   type="password"
+                  id="current-password"
+                  autoComplete="current-password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   required
@@ -123,44 +102,42 @@ const AdminSettings = () => {
                   disabled={isLoading}
                 />
               </div>
-            )}
-            
-            {!user?.isStaticAdmin && (
-              <>
-                <div>
-                  <label className="block text-sm font-medium text-[rgba(251,250,246,0.72)] mb-2">
-                    Yeni Şifre
-                  </label>
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                    placeholder="Yeni şifrenizi girin"
-                    disabled={isLoading}
-                  />
-                  <p className="text-xs text-[rgba(251,250,246,0.50)] mt-1">En az 6 karakter olmalıdır</p>
-                </div>
-                
-                <div>
-                  <label className="block text-sm font-medium text-[rgba(251,250,246,0.72)] mb-2">
-                    Yeni Şifre Tekrar
-                  </label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                    placeholder="Yeni şifrenizi tekrar girin"
-                    disabled={isLoading}
-                  />
-                </div>
-              </>
-            )}
 
-            {!user?.isStaticAdmin && (
+              <div>
+                <label htmlFor="new-password" className="block text-sm font-medium text-[rgba(251,250,246,0.72)] mb-2">
+                  Yeni Şifre
+                </label>
+                <input
+                  type="password"
+                  id="new-password"
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                  placeholder="Yeni şifrenizi girin"
+                  disabled={isLoading}
+                />
+                <p className="text-xs text-[rgba(251,250,246,0.50)] mt-1">En az 12 karakter olmalıdır</p>
+              </div>
+
+              <div>
+                <label htmlFor="confirm-password" className="block text-sm font-medium text-[rgba(251,250,246,0.72)] mb-2">
+                  Yeni Şifre Tekrar
+                </label>
+                <input
+                  type="password"
+                  id="confirm-password"
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                  placeholder="Yeni şifrenizi tekrar girin"
+                  disabled={isLoading}
+                />
+              </div>
+
               <div className="pt-4">
                 <button
                   type="submit"
@@ -181,7 +158,6 @@ const AdminSettings = () => {
                   )}
                 </button>
               </div>
-            )}
           </form>
         </div>
 

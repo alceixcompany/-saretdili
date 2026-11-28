@@ -1,10 +1,16 @@
 'use client'
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { checkAuthState } from '@/store/slices/authSlice';
 
 const AdminAuth = ({ children }: { children: React.ReactNode }) => {
-  const { loading, isAuthenticated } = useAuth();
+  const dispatch = useAppDispatch();
+  const { isCheckingSession: loading, isAuthenticated } = useAppSelector((state) => state.auth);
+
+  useEffect(() => {
+    void dispatch(checkAuthState());
+  }, [dispatch]);
   const router = useRouter();
   const pathname = usePathname();
   const isLoginPage = pathname === '/admin/login';

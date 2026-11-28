@@ -20,6 +20,15 @@ npm run test:content
 
 `.env.local` içindeki mevcut Firebase bağlantısı korunur. `.env.example` değişken adlarını içerir. `NEXT_PUBLIC_SITE_URL` ana TİD sitesinin adresidir; boşsa `https://isaretdili.vercel.app` kullanılır. Belge hizmetlerine ait beş domain kendi kayıtlı canonical adreslerini kullanır; her domain için ayrı env veya deployment gerekmez.
 
+## Yönetici girişi ve yayın geçişi
+
+Panel yöneticileri Firebase Authentication ile giriş yapar. `admins/{uid}` kaydı panel erişimini, `manageAdmins` özel yetkisi ise yeni yönetici hesabı oluşturmayı açar.
+
+1. Canlı Firebase projesindeki mevcut `admins` kayıtlarını denetleyin. Doğrulanmış ilk yöneticinin e-posta/şifre hesabını Firebase Authentication bölümünde oluşturun veya mevcut hesabını doğrulayın.
+2. Doğrulanmış hesabı, canlı Firebase projesine yetkili Application Default Credentials ile etkinleştirin: `node scripts/grant-admin-manager.mjs <firebase-project-id> <existing-user-email>`. Hesap zaten açıksa çıkış yapıp yeniden giriş yapmalıdır.
+3. Sunucu çalışma ortamında Application Default Credentials sağlayın. Vercel'de alternatif olarak `FIREBASE_ADMIN_SERVICE_ACCOUNT_JSON` değerini yalnızca sunucuya açık bir ortam sırrı olarak ayarlayın. Hizmet hesabının Authentication kullanıcı yönetimi ve Firestore erişimi olmalıdır.
+4. Önce yeni Firebase yöneticisini önizlemede deneyin. Ardından uygulamayı ve `firebase deploy --only firestore:rules --project <firebase-project-id>` ile kuralları yayınlayın. Eski statik giriş yeni sürümde çalışmaz.
+
 ## Ayrıntılı proje incelemesi
 
 ### Mimari
@@ -42,7 +51,7 @@ npm run test:content
 
 ### Mevcut altyapıda kalan teknik bulgular
 
-Bu maddeler kaynak kodu incelemesine dayanır. Canlı Firebase projesinin yayımlanmış kuralları veya sunucu yapılandırması ayrıca doğrulanmadı.
+Bu maddeler 3 Ekim 2026 tarihli kaynak kodu incelemesini kaydeder. Canlı Firebase projesinin yayımlanmış kuralları veya sunucu yapılandırması ayrıca doğrulanmadı.
 
 | Öncelik | Bulgu                                                      | Kaynak / etkisi                                                                                                                                                                                              |
 | ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -53,7 +62,7 @@ Bu maddeler kaynak kodu incelemesine dayanır. Canlı Firebase projesinin yayım
 | Düşük   | Uzaktan görsel kaynakları çok geniş                        | `next.config.ts` HTTP ve HTTPS için tüm sunucu adlarını kabul ediyor. Yönetim içeriği için gereken kaynaklar belirlenince kapsam daraltılabilir.                                                             |
 | Düşük   | Eski seed betikleri eski markaya ait                       | `scripts` içindeki veri yükleme betikleri mevcut Firebase içeriklerini değiştirebilir. TİD uyarlaması sırasında çalıştırılmadı.                                                                              |
 
-Firestore kuralları, mevcut yönetici giriş bilgileri ve canlı veriler bu tasarım çalışmasında değiştirilmedi. Üretime çıkmadan önce yetkilendirme akışının sunucu/Firebase Auth temelli düzenlenmesi gerekir.
+Yönetici girişi ve Firestore kural düzeltmesinin kurulum adımları yukarıdaki yayın geçişi bölümündedir.
 
 ## Uygulanan yeni tasarım
 

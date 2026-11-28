@@ -98,7 +98,7 @@ const AdminSidebar = () => {
                     {user.displayName || user.email}
                   </p>
                   <p className="text-xs text-[rgba(251,250,246,0.60)]">
-                    {user.isStaticAdmin ? 'Statik Admin' : 'Veritabanı Admin'}
+                    {user.canManageAdmins ? 'Hesap yöneticisi' : 'Yönetici'}
                   </p>
                 </div>
               </div>
@@ -163,7 +163,7 @@ const AdminSidebar = () => {
                     {user.displayName || user.email}
                   </p>
                   <p className="text-xs text-[rgba(251,250,246,0.60)]">
-                    {user.isStaticAdmin ? 'Statik Admin' : 'Veritabanı Admin'}
+                    {user.canManageAdmins ? 'Hesap yöneticisi' : 'Yönetici'}
                   </p>
                 </div>
               </div>

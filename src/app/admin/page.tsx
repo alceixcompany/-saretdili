@@ -87,6 +87,7 @@ const AdminDashboard = () => {
   const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateAdminModal, setShowCreateAdminModal] = useState(false);
+  const [createdAdminEmail, setCreatedAdminEmail] = useState<string | null>(null);
 
   const { user } = useAppSelector((state) => state.auth);
 
@@ -348,9 +349,12 @@ const AdminDashboard = () => {
             <p className="mt-3 text-left text-sm text-[#716b62]">İçerikleri ve iletişim verilerini tek ekrandan takip edin.</p>
           </div>
 
-          {user?.isStaticAdmin && (
+          {user?.canManageAdmins && (
             <button
-              onClick={() => setShowCreateAdminModal(true)}
+              onClick={() => {
+                setCreatedAdminEmail(null);
+                setShowCreateAdminModal(true);
+              }}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1d1c19] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#8d6829]"
             >
               <FiUsers className="h-4 w-4" />
@@ -358,6 +362,12 @@ const AdminDashboard = () => {
             </button>
           )}
         </header>
+
+        {createdAdminEmail && (
+          <p role="status" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+            {createdAdminEmail} yönetici hesabı oluşturuldu. Yeni hesapla giriş yapmak için bu oturumu kapatın.
+          </p>
+        )}
 
         {user && (
           <section className="mt-8 overflow-hidden rounded-[20px] bg-[#1d1c19] p-6 text-white shadow-[0_22px_55px_rgba(23,22,20,0.15)] sm:p-8">
@@ -374,7 +384,7 @@ const AdminDashboard = () => {
               </div>
               <div className="flex items-center gap-2 text-xs text-white/55">
                 <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                {user.isStaticAdmin ? 'Ana yönetici' : 'Yetkili yönetici'}
+                {user.canManageAdmins ? 'Hesap yöneticisi' : 'Yetkili yönetici'}
               </div>
             </div>
           </section>
@@ -499,7 +509,15 @@ const AdminDashboard = () => {
         </section>
       </div>
 
-      <CreateAdminModal isOpen={showCreateAdminModal} onClose={() => setShowCreateAdminModal(false)} />
+      {showCreateAdminModal && (
+        <CreateAdminModal
+          onClose={() => setShowCreateAdminModal(false)}
+          onCreated={(email) => {
+            setCreatedAdminEmail(email);
+            setShowCreateAdminModal(false);
+          }}
+        />
+      )}
     </div>
   );
 };
