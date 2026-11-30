@@ -7,9 +7,10 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/components/LanguageProvider";
 import { usePathname } from "next/navigation";
-import { FiArrowUpRight, FiMenu, FiX } from "react-icons/fi";
+import { FiMenu, FiX } from "react-icons/fi";
 import { useSiteConfig } from "@/components/SiteProvider";
 import { domainCopy } from "@/lib/domain-content";
+import ContactAction from "./ContactAction";
 import TidBrand from "./TidBrand";
 const links = [
   { href: "/", label: "Ana Sayfa" },
@@ -104,16 +105,11 @@ export default function Header() {
                 <Text>{link.label}</Text>
               </Link>
             ))}
-            <Link
-              href="/iletisim"
+            <ContactAction
               className="tid-button tid-button-small"
+              label={site.profileId ? domainCopy.quote : "Randevu Oluştur"}
               onClick={() => setOpen(false)}
-            >
-              <Text>
-                {site.profileId ? domainCopy.quote : "Randevu Oluştur "}
-              </Text>
-              <FiArrowUpRight />
-            </Link>
+            />
             <LanguageSelect />
           </nav>
         </div>

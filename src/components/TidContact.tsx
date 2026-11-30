@@ -11,6 +11,7 @@ import {
   FiSend,
 } from "react-icons/fi";
 import { useSiteConfig } from "@/components/SiteProvider";
+import { beyVipOffice, whatsAppUrl } from "@/lib/contact-links";
 import {
   domainCopy,
   documentServices,
@@ -133,7 +134,7 @@ export default function TidContact({
             </a>
             <a
               className="tid-contact-method"
-              href={`https://wa.me/${siteConfig.whatsapp.replace("+", "")}`}
+              href={whatsAppUrl(siteConfig.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -149,6 +150,29 @@ export default function TidContact({
               </div>
               <FiArrowUpRight />
             </a>
+            {siteConfig.isEleEleDomain && (
+              <section className="tid-contact-map" aria-labelledby="beyvip-location">
+                <h3 id="beyvip-location">{beyVipOffice.name}</h3>
+                <p>{beyVipOffice.address}</p>
+                <iframe
+                  src={beyVipOffice.embedUrl}
+                  title={t("BeyVIP ofis konumu")}
+                  width="600"
+                  height="300"
+                  loading="lazy"
+                  allowFullScreen
+                />
+                <a
+                  className="tid-text-link"
+                  href={beyVipOffice.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Text>{"Google Haritalar’da aç"}</Text>
+                  <FiArrowUpRight aria-hidden="true" />
+                </a>
+              </section>
+            )}
           </aside>
           <form
             className="tid-form"

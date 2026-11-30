@@ -9,6 +9,7 @@ import "./tid.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingContact from "@/components/FloatingContact";
+import GoogleTagManager from "@/components/GoogleTagManager";
 import ReduxProvider from "@/components/ReduxProvider";
 import { absoluteUrl, serviceKeywords } from "@/lib/seo";
 import { getRequestSiteConfig } from "@/lib/server-seo";
@@ -144,6 +145,7 @@ export default async function RootLayout({
       <body
         className={`${dmSans.variable} ${marcellus.variable} ${dancingScript.variable} font-sans`}
       >
+        {site.isEleEleDomain && <GoogleTagManager />}
         <ReduxProvider>
           <LanguageProvider initialLocale={locale}>
             <SiteProvider site={site}>

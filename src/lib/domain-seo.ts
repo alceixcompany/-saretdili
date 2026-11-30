@@ -15,6 +15,7 @@ export type SiteAddress = {
 export type SiteGeo = { latitude: number; longitude: number };
 export type SiteConfig = {
   profileId?: DomainProfileId;
+  isEleEleDomain?: true;
   name: string;
   shortName: string;
   domain: string;
@@ -124,6 +125,9 @@ export const domainSeoConfigs: Record<string, SiteConfig> = {
 };
 export function getSiteConfigByHost(host?: string | null): SiteConfig {
   const key = normalizeHost(host);
+  if (key === "eleletercumanlik.com") {
+    return { ...defaultSiteConfig, isEleEleDomain: true };
+  }
   return Object.prototype.hasOwnProperty.call(domainSeoConfigs, key)
     ? domainSeoConfigs[key]
     : defaultSiteConfig;

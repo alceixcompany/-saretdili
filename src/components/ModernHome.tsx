@@ -1,5 +1,6 @@
 import { tidImages } from "@/lib/tid-images";
 import TidHero from "@/components/TidHero";
+import ContactAction from "@/components/ContactAction";
 import { EditorialHome } from "@/components/EditorialContent";
 import { Text } from "@/components/LanguageProvider";
 import { LocalizedImage as Image } from "@/components/LanguageProvider";
@@ -64,10 +65,7 @@ export default function ModernHome({ initialArticles }: { initialArticles?: Arti
               </Text>
             </p>
             <div className="tid-hero-actions">
-              <Link href="/iletisim" className="tid-button">
-                <Text>{"Tercüman Talep Edin "}</Text>
-                <FiArrowUpRight />
-              </Link>
+              <ContactAction className="tid-button" label="Tercüman Talep Edin" />
               <Link href="/hizmetlerimiz" className="tid-text-link">
                 <Text>{"Hizmetleri keşfedin "}</Text>
                 <FiArrowRight />

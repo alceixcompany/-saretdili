@@ -620,6 +620,18 @@ export const tidTranslations: Record<
     "اكتبوا لنا",
     "Напишите нам",
   ],
+  "BeyVIP ofis konumu": [
+    "BeyVIP office location",
+    "Standort des BeyVIP-Büros",
+    "موقع مكتب BeyVIP",
+    "Расположение офиса BeyVIP",
+  ],
+  "Google Haritalar’da aç": [
+    "Open in Google Maps",
+    "In Google Maps öffnen",
+    "فتح في خرائط Google",
+    "Открыть в Google Картах",
+  ],
   "İnsan odaklı": [
     "People first",
     "Menschen im Mittelpunkt",

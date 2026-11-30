@@ -784,6 +784,28 @@ body {
   color: var(--tid-muted);
   margin-top: 5px;
 }
+.tid-contact-map {
+  margin-top: 28px;
+}
+.tid-contact-map h3 {
+  margin-bottom: 6px;
+  font-size: 21px;
+  font-weight: 600;
+}
+.tid-contact-map p {
+  margin-bottom: 14px;
+  color: var(--tid-muted);
+}
+.tid-contact-map iframe {
+  display: block;
+  width: 100%;
+  height: 280px;
+  border: 1px solid var(--tid-line);
+  border-radius: 12px;
+}
+.tid-contact-map a {
+  margin-top: 14px;
+}
 .tid-form {
   padding: 35px;
   background: white;
