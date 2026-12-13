@@ -16,6 +16,7 @@ export type SiteGeo = { latitude: number; longitude: number };
 export type SiteConfig = {
   profileId?: DomainProfileId;
   isEleEleDomain?: true;
+  isIsaretDomain?: true;
   name: string;
   shortName: string;
   domain: string;
@@ -123,8 +124,38 @@ export const domainSeoConfigs: Record<string, SiteConfig> = {
     }),
   ),
 };
+export const ISARET_HOST = "isaretdilitercuman.com";
+export const isaretSiteConfig: SiteConfig = {
+  ...defaultSiteConfig,
+  isIsaretDomain: true,
+  name: "İşaret Dili Tercüman",
+  shortName: "İşaret Dili Tercüman",
+  domain: ISARET_HOST,
+  url: `https://${ISARET_HOST}`,
+  logo: "/isaret/logo.svg",
+  defaultImage: "/isaret/og.png",
+  locationName: "İstanbul",
+  title: "İşaret Dili Tercümanı | Yeminli, İstanbul ve Online",
+  titleTemplate: "%s | İşaret Dili Tercüman",
+  description:
+    "Yeminli ve bilirkişi kimlikli Türk İşaret Dili tercümanı. Noter, mahkeme, hastane ve resmi işlemler için İstanbul'da yüz yüze, Türkiye geneli online destek.",
+  ogDescription:
+    "Noter, mahkeme, tapu, hastane ve resmi işlemlerde yeminli işaret dili tercümanı. İstanbul'da yüz yüze, Türkiye geneli online.",
+  keywords: [
+    "işaret dili tercümanı",
+    "yeminli işaret dili tercümanı",
+    "noter işaret dili tercümanı",
+    "mahkeme işaret dili tercümanı",
+    "online işaret dili tercümanı",
+    "istanbul işaret dili tercümanı",
+  ],
+  areaServed: ["İstanbul", "Türkiye"],
+};
 export function getSiteConfigByHost(host?: string | null): SiteConfig {
   const key = normalizeHost(host);
+  if (key === ISARET_HOST) {
+    return isaretSiteConfig;
+  }
   if (key === "eleletercumanlik.com") {
     return { ...defaultSiteConfig, isEleEleDomain: true };
   }

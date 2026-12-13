@@ -149,7 +149,11 @@ export default async function RootLayout({
         <ReduxProvider>
           <LanguageProvider initialLocale={locale}>
             <SiteProvider site={site}>
-              <RootLayoutContent>{children}</RootLayoutContent>
+              {site.isIsaretDomain ? (
+                children
+              ) : (
+                <RootLayoutContent>{children}</RootLayoutContent>
+              )}
             </SiteProvider>
           </LanguageProvider>
         </ReduxProvider>
