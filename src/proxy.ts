@@ -29,8 +29,15 @@ function hostOf(req: NextRequest) {
     .replace(/^www\./, "");
 }
 
+const MAIN_HOST = "eleletercumanlik.com";
+// Old production address on Vercel: send visitors and Google to the real domain.
+const LEGACY_VERCEL_HOST = "isaretdili.vercel.app";
+
 export function proxy(req: NextRequest) {
-  const { pathname } = req.nextUrl;
+  const { pathname, search } = req.nextUrl;
+  if (hostOf(req) === LEGACY_VERCEL_HOST) {
+    return NextResponse.redirect(`https://${MAIN_HOST}${pathname}${search}`, 301);
+  }
   const isIsaret = hostOf(req) === ISARET_HOST;
 
   if (!isIsaret) {

@@ -44,7 +44,7 @@ export type SiteConfig = {
 };
 // The primary site and every registered domain have explicit, trusted origins.
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://isaretdili.vercel.app"
+  "https://eleletercumanlik.com"
 ).replace(/\/$/, "");
 export const defaultSiteConfig: SiteConfig = {
   name: "El Ele Tercümanlık — İşaret Dili & Tercümanlık",
