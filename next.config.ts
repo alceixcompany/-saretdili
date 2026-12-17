@@ -1,23 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Keep old URLs usable while the TİD design is reviewed.
+  // Eski adresler kalıcı (308) yönlendirilir.
   async redirects() {
     return [
       {
         source: "/dillerimiz/:path*",
         destination: "/hizmetlerimiz",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/hizmet-bolgelerimiz/:path*",
         destination: "/hizmetlerimiz",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/galeri/:path*",
         destination: "/hakkimizda",
-        permanent: false,
+        permanent: true,
       },
     ];
   },
